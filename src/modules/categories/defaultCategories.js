@@ -6,7 +6,7 @@ const DEFAULT_CATEGORIES = [
   { name: "langganan", emoji: "📅", color: "#007AFF" },
   { name: "belanja", emoji: "🛍️", color: "#FF9500" },
   { name: "hiburan", emoji: "🎮", color: "#AF52DE" },
-  { name: "lainnya", emoji: "➕", color: "#8E8E93" },
+  { name: "lainnya", emoji: "🗂️", color: "#8E8E93" },
 ];
 
 const seedDefaultCategories = async (userId, prisma) => {

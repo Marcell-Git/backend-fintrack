@@ -42,8 +42,12 @@ const register = async (req, res) => {
       const { payload } = await jwtVerify(token, await getJwks());
       const authId = payload.sub;
       const email = payload.email || authId;
-      // Username diisi saat daftar dan dikirim lewat user_metadata Supabase
-      const metadataUsername = normalizeUsername(payload.user_metadata?.username);
+      // Login Google mengirim nama lewat full_name/name; akun email lama lewat username
+      const metadata = payload.user_metadata || {};
+      const metadataUsername =
+        normalizeUsername(metadata.username || metadata.full_name || metadata.name)
+          ?.slice(0, USERNAME_MAX_LENGTH)
+          .trim() || null;
 
       const existingUser = await prisma.user.findUnique({
         where: { auth_id: authId },
