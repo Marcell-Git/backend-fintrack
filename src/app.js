@@ -23,7 +23,9 @@ const configureApp = () => {
     });
   });
 
-  
+  // Server MCP remote untuk Claude (/mcp + metadata OAuth di /.well-known/oauth-protected-resource)
+  app.use(require("./modules/mcp/mcpRoutes").createMcpRouter());
+
   app.use("/api/auth", require("./modules/auth/authRoutes"));
   app.use("/api/users", require("./modules/users/userRoutes"));
   app.use(

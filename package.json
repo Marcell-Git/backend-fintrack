@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/adapter-pg": "^7.3.0",
     "@prisma/client": "^7.3.0",
     "@supabase/supabase-js": "^2.112.4",
@@ -10,7 +11,8 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.0.2",
     "node-pg-migrate": "^8.0.4",
-    "pg": "^8.18.0"
+    "pg": "^8.18.0",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "start": "node src/server.js",
@@ -19,7 +21,9 @@
     "migrate": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate",
     "migrate:create": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate create",
     "migrate:up": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate up",
-    "migrate:down": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate down"
+    "migrate:down": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate down",
+    "mcp:stdio": "node src/modules/mcp/stdio.js",
+    "test:mcp": "node scripts/test-mcp.js && node scripts/test-mcp-stdio.js"
   },
   "devDependencies": {
     "@types/node": "^25.2.3",

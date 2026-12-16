@@ -1,20 +1,5 @@
-const config = require("../../config/env");
 const prisma = require("../../config/database");
-
-let jose = null;
-const getJose = async () => {
-  if (!jose) jose = await import("jose");
-  return jose;
-};
-
-let jwks = null;
-const getJwks = async () => {
-  if (!jwks) {
-    const { createRemoteJWKSet } = await getJose();
-    jwks = createRemoteJWKSet(new URL(config.supabase.jwksUrl));
-  }
-  return jwks;
-};
+const { verifySupabaseToken, isOAuthClientToken } = require("../auth/supabaseToken");
 
 const verifyToken = async (req, res, next) => {
   try {
@@ -29,8 +14,11 @@ const verifyToken = async (req, res, next) => {
 
     let authId;
     try {
-      const { jwtVerify } = await getJose();
-      const { payload } = await jwtVerify(token, await getJwks());
+      const payload = await verifySupabaseToken(token);
+      // Token OAuth (mis. milik Claude lewat connector MCP) hanya untuk /mcp, bukan API aplikasi
+      if (isOAuthClientToken(payload)) {
+        return res.status(403).json({ message: "Token aplikasi pihak ketiga tidak boleh memakai API ini." });
+      }
       authId = payload.sub;
     } catch (error) {
       return res.status(401).json({ message: "Invalid token." });

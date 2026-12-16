@@ -1,4 +1,3 @@
-const config = require("../../config/env");
 const prisma = require("../../config/database");
 const {
   seedDefaultCategories,
@@ -13,20 +12,7 @@ const normalizeUsername = (value) => {
   return trimmed || null;
 };
 
-let jose = null;
-const getJose = async () => {
-  if (!jose) jose = await import("jose");
-  return jose;
-};
-
-let jwks = null;
-const getJwks = async () => {
-  if (!jwks) {
-    const { createRemoteJWKSet } = await getJose();
-    jwks = createRemoteJWKSet(new URL(config.supabase.jwksUrl));
-  }
-  return jwks;
-};
+const { verifySupabaseToken, isOAuthClientToken } = require("../../shared/auth/supabaseToken");
 
 const register = async (req, res) => {
   try {
@@ -38,8 +24,11 @@ const register = async (req, res) => {
     }
 
     try {
-      const { jwtVerify } = await getJose();
-      const { payload } = await jwtVerify(token, await getJwks());
+      const payload = await verifySupabaseToken(token);
+      // Token OAuth pihak ketiga (mis. Claude) tidak boleh mendaftarkan/mengubah akun
+      if (isOAuthClientToken(payload)) {
+        return res.status(403).json({ message: "Token aplikasi pihak ketiga tidak boleh memakai API ini." });
+      }
       const authId = payload.sub;
       const email = payload.email || authId;
       // Login Google mengirim nama lewat full_name/name; akun email lama lewat username
